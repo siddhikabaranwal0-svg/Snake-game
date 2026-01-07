@@ -1,0 +1,149 @@
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import java.awt.event.KeyEvent;
+import java.awt.event.KeyListener;
+import java.util.ArrayList;
+import java.util.Random;
+
+public class SnakeGame extends JFrame implements ActionListener, KeyListener {
+    private static final int WIDTH = 400;
+    private static final int HEIGHT = 400;
+    private static final int UNIT_SIZE = 20;
+    private static final int INITIAL_DELAY = 200; // Initial delay for slow movement
+    private static final int DELAY_INCREMENT = 10; // Delay increment for increasing speed
+
+    private ArrayList<Point> snake;
+    private Point food;
+    private char direction;
+    private boolean running;
+    private Timer timer;
+    private int delay;
+
+    public SnakeGame() {
+        super("Snake Game");
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setSize(WIDTH, HEIGHT);
+        setLocationRelativeTo(null);
+        setResizable(false);
+
+        snake = new ArrayList<>();
+        snake.add(new Point(3, 3)); // Initial snake position
+        direction = 'R'; // Initial direction: Right
+        running = true;
+        delay = INITIAL_DELAY; // Initial delay for slow movement
+
+        addKeyListener(this);
+        setFocusable(true);
+        setFocusTraversalKeysEnabled(false);
+
+        timer = new Timer(delay, this);
+        timer.start();
+
+        generateFood();
+
+        setVisible(true);
+    }
+
+    @Override
+    public void paint(Graphics g) {
+        super.paint(g);
+        draw(g);
+    }
+
+    private void draw(Graphics g) {
+        // Draw snake
+        for (Point p : snake) {
+            g.setColor(Color.GREEN);
+            g.fillRect(p.x * UNIT_SIZE, p.y * UNIT_SIZE, UNIT_SIZE, UNIT_SIZE);
+        }
+
+        // Draw food
+        g.setColor(Color.RED);
+        g.fillRect(food.x * UNIT_SIZE, food.y * UNIT_SIZE, UNIT_SIZE, UNIT_SIZE);
+    }
+
+    private void move() {
+        Point head = new Point(snake.get(0));
+        switch (direction) {
+            case 'U':
+                head.y--;
+                break;
+            case 'D':
+                head.y++;
+                break;
+            case 'L':
+                head.x--;
+                break;
+            case 'R':
+                head.x++;
+                break;
+        }
+
+        // Check if the snake collides with itself or the boundary
+        if (head.x < 0 || head.x >= WIDTH / UNIT_SIZE || head.y < 0 || head.y >= HEIGHT / UNIT_SIZE
+                || snake.contains(head)) {
+            running = false;
+            return;
+        }
+
+        snake.add(0, head);
+
+        // Check if the snake eats the food
+        if (head.equals(food)) {
+            generateFood();
+        } else {
+            snake.remove(snake.size() - 1);
+        }
+    }
+
+    private void generateFood() {
+        Random random = new Random();
+        int x = random.nextInt(WIDTH / UNIT_SIZE);
+        int y = random.nextInt(HEIGHT / UNIT_SIZE);
+        food = new Point(x, y);
+    }
+
+    @Override
+    public void actionPerformed(ActionEvent e) {
+        if (running) {
+            move();
+            repaint();
+        }
+    }
+
+    @Override
+    public void keyPressed(KeyEvent e) {
+        switch (e.getKeyCode()) {
+            case KeyEvent.VK_UP:
+                if (direction != 'D') // Prevent the snake from reversing direction
+                    direction = 'U';
+                break;
+            case KeyEvent.VK_DOWN:
+                if (direction != 'U')
+                    direction = 'D';
+                break;
+            case KeyEvent.VK_LEFT:
+                if (direction != 'R')
+                    direction = 'L';
+                break;
+            case KeyEvent.VK_RIGHT:
+                if (direction != 'L')
+                    direction = 'R';
+                break;
+        }
+    }
+
+    // Unused methods of KeyListener interface
+    @Override
+    public void keyTyped(KeyEvent e) {}
+
+    @Override
+    public void keyReleased(KeyEvent e) {}
+
+    public static void main(String[] args) {
+        new SnakeGame();
+    }
+}
+
